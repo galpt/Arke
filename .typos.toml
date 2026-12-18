@@ -36,6 +36,8 @@ thumbnailers = "thumbnailers"
 Thumbnailers = "Thumbnailers"
 # msghdr's msg_controllen (sendmsg/recvmsg ancillary data, the video host's frames)
 controllen = "controllen"
+# MP4's box that describes one track
+trak = "trak"
 
 [default.extend-identifiers]
 # "PNGs" is split as PN + Gs
