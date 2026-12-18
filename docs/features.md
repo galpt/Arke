@@ -157,6 +157,16 @@ used. Feedback in [issues](https://github.com/Koimsurai/Arke/issues) is welcome.
   shortcut to one they open with it.
 - Batch rename, "Move to new folder", and a move/copy/shortcut menu when you drag with the right mouse
   button or drop with Alt held.
+- Rename by order (Ctrl+Shift+R, or the menu of a file): drag the files of a folder into order, and
+  each is named by its place. A bar over the list takes a prefix and a suffix, in which every `*`
+  becomes the position of the file (`s1_e2_*` gives `s1_e2_1.png`, `s1_e2_2.png`), the first number
+  and how many digits it has. Dropping a file renames them all as one operation, which Ctrl+Z
+  undoes; that can be switched off, and the Rename button does it then. It works on the selected
+  files, or on the pictures and videos of the folder when one or none is selected, in the Details
+  and Icons views. Alt+Shift+Up and Alt+Shift+Down move the selected files with the keyboard.
+- The format of a picture or a video is told from its content, with a warning when its extension
+  says something else, and so is whether a video (MP4, MOV, 3GP, MKV, WebM or AVI) has audio. Both
+  are in the details of the preview, and beside each file in Rename by order.
 - Files dragged in from FTP and SFTP programs that download them themselves once they know where
   they were let go are downloaded into that folder, as in File Explorer.
 - A mail attachment or other file dragged out of a web page is saved as the file the browser

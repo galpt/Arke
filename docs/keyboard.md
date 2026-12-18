@@ -76,6 +76,8 @@ Changing files:
 | Keys | Action |
 | --- | --- |
 | F2 | Rename (with several items selected, rename them all; Tab and Shift+Tab move between names) |
+| Ctrl+Shift+R | Rename by order: drag files into order to name them by their position; again, or Esc, to end it |
+| Alt+Shift+Up · Alt+Shift+Down | In Rename by order, move the selected files one place up · down |
 | Delete, Ctrl+D | Move to the Recycle Bin |
 | Shift+Delete | Delete permanently |
 | Ctrl+C, Ctrl+X, Ctrl+V | Copy, cut, paste |

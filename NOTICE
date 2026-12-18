@@ -7,3 +7,7 @@ See LICENSE for the full text.
 
 If you distribute a modified version, keep this notice and state that you changed it, as section 5
 of the license requires.
+
+This is a modified version of Arke. It was changed by Galih Tama in December 2026 to add renaming
+files by their order, and the detection of media formats and audio tracks. The original program is
+at https://github.com/Koimsurai/Arke.

@@ -20,6 +20,32 @@ GPU-rendered, written in Rust, one small exe.</p>
 
 <p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.ru.md">Русский</a> · <a href="README.fr.md">Français</a> · <a href="README.ko.md">한국어</a></p>
 
+## About this version
+
+This repository is a modified version of [Arke](https://github.com/Koimsurai/Arke), a file explorer
+written by Koimsurai. It was changed in December 2026 to add renaming by drag and drop. It is not
+made or endorsed by the author of Arke, and problems with it should be reported here, not there.
+
+The following features were added:
+
+- **Rename by order.** The files of a folder are dragged into order, and each file is named by its
+  position. A prefix and a suffix can be set, in which every `*` is replaced by the position of the
+  file, e.g., `s1_e2_*` gives `s1_e2_1.png`, `s1_e2_2.png`, and so on. If `s4.png` is dropped right
+  below `s1.png`, it becomes `s2.png`, and the files after it become `s3.png` and `s4.png`. Every
+  rename can be undone with Ctrl+Z.
+- **Format detection.** The format of a picture or a video is read from its content, and a file
+  whose extension does not match it is marked.
+- **Audio detection.** A video is marked as having audio or not. This is supported for MP4, MOV,
+  3GP, MKV, WebM, and AVI files.
+
+The feature is started with Ctrl+Shift+R, or with "Rename by order" in the context menu of a file.
+Pictures and videos can be viewed in the preview pane while they are being arranged.
+
+This version has no releases. It is built from its source code with `cargo build --release`, as
+described in [CONTRIBUTING.md](CONTRIBUTING.md). On Linux, the environment variable
+`ARKE_UNPORTED=1` has to be set. The downloads and the rest of this document are those of the
+original program, which does not have these features.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
   <img src=".github/assets/hero.webp" alt="Arke showing a folder with the preview pane and its context menu">
