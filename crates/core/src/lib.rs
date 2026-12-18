@@ -139,6 +139,7 @@ pub mod photo_meta;
 mod pinyin;
 pub mod rank;
 pub mod remote;
+pub mod rename_order;
 pub mod scrub;
 pub mod search;
 pub mod selection;
