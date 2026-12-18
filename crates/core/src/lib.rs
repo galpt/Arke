@@ -128,6 +128,7 @@ pub mod journal;
 pub mod link;
 pub mod loader;
 pub mod media_info;
+pub mod media_probe;
 pub mod model;
 pub mod name_words;
 pub mod net;
