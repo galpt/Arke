@@ -6,7 +6,7 @@
 GPU-rendered, written in Rust, one small exe.</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=version&color=c2410c" alt="Latest release"></a>
+  <a href="https://github.com/galpt/Arke/releases"><img src="https://img.shields.io/github/v/release/galpt/Arke?label=version&color=c2410c" alt="Latest release"></a>
   <a href="https://github.com/Koimsurai/Arke/stargazers"><img src="https://img.shields.io/github/stars/Koimsurai/Arke?style=flat&label=stars&color=c2410c" alt="GitHub stars"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-c2410c" alt="Windows 10 and 11">
   <a href="#linux-preview"><img src="https://img.shields.io/badge/Linux-beta-c2410c" alt="Linux beta"></a>
@@ -41,10 +41,11 @@ The following features were added:
 The feature is started with Ctrl+Shift+R, or with "Rename by order" in the context menu of a file.
 Pictures and videos can be viewed in the preview pane while they are being arranged.
 
-This version has no releases. It is built from its source code with `cargo build --release`, as
-described in [CONTRIBUTING.md](CONTRIBUTING.md). On Linux, the environment variable
-`ARKE_UNPORTED=1` has to be set. The downloads and the rest of this document are those of the
-original program, which does not have these features.
+The files under [Download](#download) are those of this version. On Windows, the portable file can
+be started from any folder, without installing anything. The translated README files, the Scoop
+package, and the Linux preview are those of the original program, which does not have these
+features. On Linux, this version is built from its source code with
+`ARKE_UNPORTED=1 cargo build --release --locked --bin arke`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.webp">
@@ -57,17 +58,17 @@ original program, which does not have these features.
 
 | | x64 | ARM64 |
 | --- | --- | --- |
-| **Installer** | [arke-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64-setup.exe) |
-| **Portable** | [arke.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64.exe) |
+| **Installer** | [arke-setup.exe](https://github.com/galpt/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/galpt/Arke/releases/latest/download/arke-arm64-setup.exe) |
+| **Portable** | [arke.exe](https://github.com/galpt/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/galpt/Arke/releases/latest/download/arke-arm64.exe) |
 
 Not sure which one? Most PCs are x64.
 
-[All releases](https://github.com/Koimsurai/Arke/releases) · [Scoop](#install) · [Linux preview](#linux-preview)
+[All releases](https://github.com/galpt/Arke/releases)
 
 </div>
 
 > [!IMPORTANT]
-> Arke is published only here on [GitHub Releases](https://github.com/Koimsurai/Arke/releases) and through the [Scoop bucket](https://github.com/Koimsurai/scoop-bucket), with a mirror on [SourceForge](https://sourceforge.net/projects/arke/). Other download sites aren't run by me, and their files don't match the official releases; `arke-explorer.com` and `github.com/arke-file-explorer` [serve malware](https://github.com/Koimsurai/Arke/issues/1034). Every release lists SHA-256 checksums to check against, and Arke never asks for administrator rights when it first starts.
+> These files are built by GitHub Actions from the source code in this repository, and they are published only on its [Releases](https://github.com/galpt/Arke/releases) page. They are not official releases of Arke, which are published by [Koimsurai](https://github.com/Koimsurai/Arke/releases). Every release lists SHA-256 checksums to check against.
 
 <table align="center">
   <tr>
@@ -171,7 +172,8 @@ Both downloads are the same Arke, with the same features and updates:
 - **Portable**: a single exe that runs from any folder. Settings › About and updates › **Remove Arke
   from this PC** removes it.
 
-With [Scoop](https://scoop.sh), which then keeps it up to date:
+The original program, without the features of this version, can be installed with
+[Scoop](https://scoop.sh), which then keeps it up to date:
 
 ```bash
 scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
@@ -183,7 +185,7 @@ key. The exes aren't code-signed for Windows, so SmartScreen may ask for confirm
 
 ### Linux preview
 
-Arke runs on Linux too, as a preview that comes with the release candidates for now: X11 and Wayland,
+The original program runs on Linux too, as a preview that comes with the release candidates for now: X11 and Wayland,
 x86_64 and ARM64. This installs it in your home folder, without root:
 
 ```bash
@@ -216,8 +218,7 @@ and updates › **Remove Arke from this PC** removes it all.
 <summary><b>Why does SmartScreen or my antivirus warn about it?</b></summary>
 
 The exes aren't code-signed, and a new unsigned exe has no reputation with SmartScreen. Each release
-comes with SHA-256 checksums and a VirusTotal scan, `gh attestation verify arke-<version>.exe -R
-Koimsurai/Arke` confirms that an exe was built by this repository's release workflow, and you can
+comes with SHA-256 checksums, `gh attestation verify arke-<version>.exe -R galpt/Arke` confirms that an exe was built by this repository's release workflow, and you can
 build it from source yourself.
 
 Some antivirus software blocks each new version until you allow it. If it stops the new version after
@@ -283,11 +284,8 @@ cargo nextest run --workspace  # tests
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/). Committers, reviewers and approvers:
-[Koimsurai](https://github.com/Koimsurai). Only exes built by this repository's release workflow on
-GitHub Actions from a tagged commit are signed, and each release is approved by hand before it is
-signed.
+The files of this version are not code-signed for Windows. Updates are signed with a key of this
+repository, and Arke installs only files with that signature.
 
 ## Privacy
 
