@@ -9,6 +9,9 @@ name: release
 on:
   push:
     tags: ["v*"]
+  # By hand for a tag that is there already, as GitHub may not start workflows for a push to a fork:
+  # gh workflow run release.yml --ref v1.2.3. A branch is refused by release-tag.sh.
+  workflow_dispatch:
 
 permissions:
   contents: read
