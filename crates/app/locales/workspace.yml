@@ -2593,6 +2593,22 @@ cmd.rename:
   it: Rinomina
   pl: Zmień nazwę
   uk: Перейменувати
+cmd.rename_in_order:
+  en: "Rename by order"
+  zh-TW: "依順序重新命名"
+  zh-CN: "按顺序重命名"
+  de: "Der Reihe nach umbenennen"
+  es: "Cambiar nombres por orden"
+  pt-BR: "Renomear seguindo a ordem"
+  ja: "順番に名前を変更"
+  ru: "Переименовать по порядку"
+  fr: "Renommer dans l’ordre"
+  ko: "순서대로 이름 바꾸기"
+  th: "เปลี่ยนชื่อตามลำดับ"
+  vi: "Đổi tên theo thứ tự"
+  it: "Rinomina in ordine"
+  pl: "Przemianuj według kolejności"
+  uk: "Перейменувати за порядком"
 cmd.new_folder:
   en: New folder
   zh-TW: 新增資料夾

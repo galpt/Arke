@@ -867,6 +867,13 @@ impl Explorer {
                 None,
                 C::MoveToNewFolder,
             ));
+            if !all_folders {
+                entries.push(item(
+                    lab("order", t!("menu.rename_in_order")),
+                    KEYED,
+                    C::RenameInOrder,
+                ));
+            }
         }
         // Split view: Alt+C / Alt+M are hard to find from the keyboard alone.
         if self.pane.peer.is_some() {
@@ -1427,7 +1434,7 @@ const fn takes_away(command: &MenuCommand) -> bool {
 }
 
 const fn renames(command: &MenuCommand) -> bool {
-    matches!(command, MenuCommand::Rename)
+    matches!(command, MenuCommand::Rename | MenuCommand::RenameInOrder)
 }
 
 /// The menu for items on a phone or other device (`entries` as [`remote_menu`] made it): without
@@ -1468,6 +1475,7 @@ const fn not_in_fixed_archive(command: &MenuCommand) -> bool {
             C::Cut
                 | C::Paste
                 | C::Rename
+                | C::RenameInOrder
                 | C::Delete
                 | C::DeleteForever
                 | C::NewFolder

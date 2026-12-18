@@ -345,7 +345,9 @@ impl Explorer {
             }),
         };
         // While a marquee drawn from this row's blank space is under way, the row drags nothing.
-        Self::item_events_dragging(ix, place, self.row_drags(ix), cx)
+        let drags = self.row_drags(ix) && !self.ordering_on();
+        Self::item_events_dragging(ix, place, drags, cx)
+            .map(|row| self.order_item(row, ix, false, cx))
             .debug_selector(move || format!("row-{ix}"))
             .group(group)
             .relative()
@@ -366,6 +368,7 @@ impl Explorer {
     /// target drawn on the tile itself. `program`: it is a program or shortcut that takes the files
     /// dropped on it ([`Self::drop_program`]).
     fn item_shell(
+        &self,
         ix: usize,
         is_selected: bool,
         is_cursor: bool,
@@ -380,7 +383,8 @@ impl Explorer {
                 DropPlace::folder(dir, Role::Tile, Self::drop_tab(cx)).look(look)
             })
         });
-        Self::item_events(ix, place, cx)
+        Self::item_events_dragging(ix, place, !self.ordering_on(), cx)
+            .map(|item| self.order_item(item, ix, true, cx))
             .rounded(theme::r_8())
             .border_1()
             .border_color(if is_cursor && focused {
@@ -519,6 +523,7 @@ impl Explorer {
                 self.compare_mark(&entry.name),
             ))
             .children(decor.state_badge(ix))
+            .children(self.order_note(ix, entry))
     }
 
     /// A row's Name column: checkbox, tree lead, icon and name, as wide as the header's Name
@@ -1027,7 +1032,7 @@ impl Explorer {
                         // Where an input method's composition shows (`list_ime.rs`).
                         let ime_anchor =
                             (focused && cursor == Some(ix)).then(|| self.ime_anchor_probe());
-                        Self::item_shell(ix, is_selected, is_cursor, focused, drops, cx)
+                        self.item_shell(ix, is_selected, is_cursor, focused, drops, cx)
                             .a11y_item(ix, is_selected, cursor == Some(ix), || {
                                 self.item_a11y_label(entry)
                             })
@@ -1060,7 +1065,8 @@ impl Explorer {
                                         tile.icon,
                                         self.measured.ui_scale,
                                     ))
-                                    .children(play),
+                                    .children(play)
+                                    .children(self.order_note_on_tile(ix, entry)),
                             )
                             .child(label)
                             // Last: GPUI paints in order, so they cover the thumbnail (#746).
@@ -1814,7 +1820,11 @@ impl Explorer {
             .id("file-list")
             .debug_selector(|| "file-list".to_owned())
             .a11y_list(|| self.list_a11y_label(), count)
-            .key_context("FileList")
+            .key_context(if self.ordering_on() {
+                "FileList FileOrder"
+            } else {
+                "FileList"
+            })
             .track_focus(&self.list_focus)
             .relative()
             .flex()
@@ -1850,6 +1860,9 @@ impl Explorer {
                     .map(Path::to_path_buf),
                 |d, here| accept_drops_into(d, here, cx),
             )
+            .map(|list| Self::takes_ordered(list, cx))
+            .on_action(cx.listener(Self::order_earlier))
+            .on_action(cx.listener(Self::order_later))
             .on_action(cx.listener(Self::open_context_menu_action))
             .on_action(cx.listener(Self::open_extended_context_menu_action))
             .on_key_down(cx.listener(Self::on_list_key_down))

@@ -118,6 +118,7 @@ impl Explorer {
             && self.view_mode == ViewMode::Details
             && !self.search.mode
             && !self.is_filtering()
+            && !self.ordering_on()
     }
 
     /// Changes whenever a folder is expanded, collapsed or relisted.

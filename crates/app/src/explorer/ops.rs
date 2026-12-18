@@ -23,7 +23,7 @@ use gpui::{
 use super::dnd::Writable;
 use super::extract_undo::Made;
 use super::restore_undo::{RestoreUndo, Restoring};
-use super::{AppEvent, Explorer, spawn_thread};
+use super::{AppEvent, Explorer, spawn_thread, staged_rename};
 use crate::finish_first::deliver;
 use crate::shell::WindowRef;
 use crate::shell::{
@@ -451,6 +451,14 @@ pub(crate) struct OpFollowUp {
 }
 
 impl OpFollowUp {
+    /// Nothing more than that the operation changed `dir`.
+    pub(super) fn in_folder(dir: PathBuf) -> Self {
+        Self {
+            dest: Some(dir),
+            ..Self::default()
+        }
+    }
+
     /// A paste of `paths`: their names are what to select once it is done, the first (and how
     /// many) what the job is called.
     fn pasting(&mut self, paths: &[PathBuf]) {
@@ -1008,7 +1016,10 @@ impl JobEnv {
             .cloned()
             .collect();
         if busy.is_empty() {
-            return self.shell.file_op_tracked(op, self.owner, progress);
+            return match op {
+                FileOp::RenameMany { items } => self.rename_many(items, progress),
+                _ => self.shell.file_op_tracked(op, self.owner, progress),
+            };
         }
         log::info!("not renamed, still being copied into: {busy:?}");
         let rest: Vec<(PathBuf, String)> = match op {
@@ -1022,8 +1033,7 @@ impl JobEnv {
         let (result, undo) = if rest.is_empty() {
             (Ok(OpOutcome::Done), None)
         } else {
-            let rest = FileOp::RenameMany { items: rest };
-            self.shell.file_op_tracked(&rest, self.owner, progress)
+            self.rename_many(&rest, progress)
         };
         let mut failed: Vec<ItemFailure> = busy.into_iter().map(still_busy).collect();
         let result = match result {
@@ -1035,6 +1045,30 @@ impl JobEnv {
             other => other,
         };
         (result, undo)
+    }
+
+    /// Renames `items`, in two steps when some of the new names are still taken by others of them
+    /// ([`staged_rename`]). Background thread.
+    fn rename_many(
+        &self,
+        items: &[(PathBuf, String)],
+        progress: &Arc<OpProgress>,
+    ) -> (Result<OpOutcome, ShellError>, Option<Undo>) {
+        if staged_rename::needed(items) {
+            return self.staged().run(items, progress);
+        }
+        let op = FileOp::RenameMany {
+            items: items.to_vec(),
+        };
+        self.shell.file_op_tracked(&op, self.owner, progress)
+    }
+
+    fn staged(&self) -> staged_rename::StagedRename<'_> {
+        staged_rename::StagedRename {
+            shell: &*self.shell,
+            fs: &*self.fs,
+            owner: self.owner,
+        }
     }
 
     /// `result` of a settled copy, with the copies read back and compared with their sources
@@ -1095,6 +1129,11 @@ impl JobEnv {
                 Ok(turn) => turn,
                 Err(outcome) => return (Ok(outcome), None),
             };
+            if let FileOp::RenameMany { items } = op
+                && staged_rename::needed(items)
+            {
+                return (Err(staged_rename::refusal(items)), None);
+            }
             let settled = if matches!(op, FileOp::Copy { .. } | FileOp::Move { .. }) {
                 match self.settle(op, progress, earlier) {
                     Ok(settled) => settled,
@@ -1153,6 +1192,16 @@ impl JobEnv {
                 Ok(turn) => turn,
                 Err(outcome) => return Ok(outcome),
             };
+            // A rename whose names traded places goes back the same way.
+            let back: Vec<(PathBuf, String)> = renames_undone(undo)
+                .into_iter()
+                .filter_map(|(now, before)| {
+                    Some((now, before.file_name()?.to_string_lossy().into_owned()))
+                })
+                .collect();
+            if back.len() == undo.len() && staged_rename::needed(&back) {
+                return self.staged().run(&back, progress).0;
+            }
             self.shell.undo_tracked(undo, self.owner, progress)
         }))
         .unwrap_or_else(|_| Err(job_crashed()))
@@ -3355,6 +3404,8 @@ impl Explorer {
             return;
         };
         let select: Vec<Arc<str>> = match &entry.undo {
+            // In an order of the user's own, what was selected stays so (`ordering.rs`).
+            Undo::PutBack(_) if self.ordering_on() => Vec::new(),
             Undo::PutBack(items) => items.iter().map(|i| Arc::from(i.name.as_str())).collect(),
             Undo::Remove(_) => Vec::new(),
         };
@@ -3913,6 +3964,7 @@ impl Explorer {
             Some(op) => renamed_paths(op, follow.undo.as_ref(), &result),
             None => renamed_back(follow.renamed_back, &result),
         };
+        self.order_after_op(&renamed, follow.op.as_deref(), follow.redone.is_some(), cx);
         if !renamed.is_empty() {
             // Later: this pane is one of those that may follow.
             cx.defer(move |cx| crate::workspace::follow_own_renames(&renamed, cx));

@@ -145,7 +145,9 @@ impl Explorer {
             .view()
             .and_then(|v| v.get(ix).map(|e| self.selection.contains(&e.name)))
             .unwrap_or(false);
+        // In an order of the user's own the whole row is dragged.
         if selected
+            || self.ordering_on()
             || is_double_click(event.click_count)
             || !self.marquee_allowed()
             || !self.press_on_blank(ix, on_name, event.position, window)

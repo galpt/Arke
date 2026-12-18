@@ -80,6 +80,8 @@ mod op_pause;
 mod open_ahead;
 mod open_many;
 mod ops_panel;
+#[cfg(target_os = "linux")]
+mod ordering;
 mod page_filter;
 mod paste_data;
 mod phone_writes;
@@ -2391,6 +2393,20 @@ fn setup<'a>(
     shell: Arc<FakeShell>,
     start: &str,
 ) -> (Entity<Explorer>, &'a mut VisualTestContext) {
+    let services = Services {
+        fs,
+        shell,
+        remotes: crate::remote_shell::test_remotes(),
+    };
+    setup_services(cx, services, start)
+}
+
+/// [`setup`] with a disk and a system of the test's own.
+fn setup_services<'a>(
+    cx: &'a mut TestAppContext,
+    services: Services,
+    start: &str,
+) -> (Entity<Explorer>, &'a mut VisualTestContext) {
     arke_core::fs::mark_ui_thread();
     // The locale is process-wide. Tests run in English, the default, so expected text built
     // with t!() before this call still matches.
@@ -2403,11 +2419,6 @@ fn setup<'a>(
         crate::workspace::bind_keys(cx);
         crate::palette::bind_keys(cx);
     });
-    let services = Services {
-        fs,
-        shell,
-        remotes: crate::remote_shell::test_remotes(),
-    };
     let start = PathBuf::from(start);
     let (host, cx) = cx.add_window_view(move |window, cx| {
         use gpui::AppContext as _;

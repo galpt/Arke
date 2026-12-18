@@ -241,6 +241,7 @@ impl Explorer {
             | AppEvent::PreviewText { .. }
             | AppEvent::PreviewCreated { .. }
             | AppEvent::PreviewMedia { .. }
+            | AppEvent::PreviewFacts { .. }
             | AppEvent::PreviewImages { .. }
             | AppEvent::PreviewFolderTotal { .. }
             | AppEvent::ZoomImage { .. }) => self.preview_result(event, cx),
@@ -257,6 +258,7 @@ impl Explorer {
             AppEvent::Tree { node, rel, event } => self.handle_tree_io(node, &rel, event, cx),
             AppEvent::PhotoHeaders { job, batch } => self.photo_headers_arrived(job, batch, cx),
             AppEvent::MediaReads { token, found } => self.reads_arrived(token, found, cx),
+            AppEvent::OrderFacts { dir, found } => self.order_facts_arrived(&dir, found, cx),
         }
     }
 

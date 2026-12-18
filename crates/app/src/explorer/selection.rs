@@ -633,6 +633,8 @@ impl Explorer {
         if !self.query.is_empty() || self.search.mode {
             self.reset_filter(cx);
             self.resolve_cursor();
+        } else if self.ordering_on() {
+            self.end_ordering(cx);
         } else {
             self.selection.clear();
         }

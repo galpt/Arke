@@ -62,9 +62,11 @@ mod list_ime;
 mod localized_names;
 mod markdown_view;
 mod marquee;
+mod media_facts;
 mod navigation;
 mod op_view;
 pub(crate) mod ops;
+pub(crate) mod ordering;
 mod packed;
 mod paste_data;
 mod path_bar;
@@ -87,6 +89,7 @@ pub(crate) mod similar;
 pub(crate) mod sizes;
 mod sort_filter;
 mod sortopts;
+mod staged_rename;
 pub(crate) use sortopts::{GroupPick, SORT_COLUMNS, group_picks};
 mod status_chip;
 mod status_total;
@@ -279,6 +282,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     // The confirmation and conflict dialogs' Tab and Enter (the window binds them too).
     crate::components::dialog::bind_keys(cx);
     path_bar::bind_keys(cx);
+    ordering::bind_keys(cx);
     view::toasts::bind_keys(cx);
     view::list::bind_failed_keys(cx);
     crate::properties::bind_keys(cx);
@@ -591,6 +595,11 @@ pub(crate) enum AppEvent {
         generation: u64,
         details: arke_core::media_info::MediaDetails,
     },
+    /// What a previewed picture or video is by its content.
+    PreviewFacts {
+        generation: u64,
+        facts: media_facts::MediaFacts,
+    },
     /// The pictures a previewed Markdown file shows from its folder (#554), by source as written.
     PreviewImages {
         generation: u64,
@@ -681,6 +690,11 @@ pub(crate) enum AppEvent {
     MediaReads {
         token: u64,
         found: Vec<reads::Found>,
+    },
+    /// What the files arranged in `dir` are by their content (`explorer/ordering.rs`).
+    OrderFacts {
+        dir: PathBuf,
+        found: Vec<ordering::FoundFacts>,
     },
 }
 
@@ -1158,6 +1172,8 @@ pub(crate) struct Explorer {
     /// A rename sent and not finished yet, and whether the item was opened meanwhile
     /// (`ops.rs`).
     rename_in_flight: Option<ops::RenameInFlight>,
+    /// "Rename by order", while it is on.
+    ordering: Option<Box<ordering::Ordering>>,
     /// The context menu: open, made on a right press and waiting for the release, or fading
     /// out (`menu.rs` keeps it).
     pub(crate) context_menu: menu::Menus,
@@ -1565,6 +1581,7 @@ impl Explorer {
             owner: Self::owner_from(window),
             renaming: None,
             rename_in_flight: None,
+            ordering: None,
             context_menu: menu::Menus::default(),
             archives: menu::Archives::new(),
             awaited: ops::Awaited::new(),

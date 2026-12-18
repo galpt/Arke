@@ -115,6 +115,7 @@ impl Explorer {
     /// The user picked a sort (column header): show it and remember it for this folder.
     pub(crate) fn set_sort(&mut self, sort: SortSpec, cx: &mut Context<Self>) {
         self.apply_sort(sort, cx);
+        self.order_by_sort(true, cx);
         self.remember_folder_view(cx);
     }
 
@@ -283,6 +284,7 @@ impl Explorer {
         if lengths_rev.is_some() {
             self.reads.ordered(model.generation, model.version);
         }
+        self.order_by_sort(false, cx);
         self.ensure_filtered(cx);
         self.resolve_cursor();
         self.keep_arrival_in_view();
@@ -321,6 +323,9 @@ impl Explorer {
     /// The displayed list: filter results when there's a query, otherwise the whole folder.
     pub(crate) fn view(&self) -> Option<Arc<Vec<Entry>>> {
         let model = self.model.as_ref()?;
+        if let Some(ordered) = self.ordered_view() {
+            return Some(ordered);
+        }
         if let Some(f) = self.shown_filter() {
             // Keep the previous result while the filter recomputes so the full list doesn't flash
             // back.

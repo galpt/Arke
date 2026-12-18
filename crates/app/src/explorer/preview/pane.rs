@@ -21,6 +21,7 @@ use gpui::{
 use rust_i18n::t;
 
 use super::super::details::DateTexts;
+use super::super::media_facts::MediaFacts;
 use super::super::sizes::Total;
 use super::super::{AppEvent, Services, entry_icon, kind_icon, typed_icon};
 use super::load::{PdfCache, gzip_summary, shows_pixel_size};
@@ -292,6 +293,8 @@ pub(crate) struct Previewer {
     pub(super) pdf_cache: PdfCache,
     /// The previewed video's or audio file's details, and the read they came from.
     pub(super) media: Option<(u64, arke_core::media_info::MediaDetails)>,
+    /// What its content says the file is, for the preview with that generation.
+    pub(super) facts: Option<(u64, MediaFacts)>,
     /// The video Quick Look plays (#37), its sound, and the change to the sound about to be
     /// written to the settings.
     pub(super) video: Option<super::video::VideoView>,
@@ -340,6 +343,7 @@ impl Previewer {
             zoom: Zoom::default(),
             pdf_cache: PdfCache,
             media: None,
+            facts: None,
             video: None,
             sound: super::video::Sound::default(),
             sound_save: None,
@@ -816,9 +820,22 @@ impl PreviewPane {
         }
     }
 
+    /// What the file is whatever its name says, and whether a video has sound.
+    fn content_rows(&self, preview: &Preview) -> Vec<(String, String)> {
+        let Some(facts) = self.facts_shown() else {
+            return Vec::new();
+        };
+        let format = facts.format_text(&preview.entry);
+        let sound = facts.sound_text();
+        std::iter::once((t!("preview.format").to_string(), format))
+            .chain(sound.map(|sound| (t!("preview.sound").to_string(), sound)))
+            .collect()
+    }
+
     pub(super) fn preview_details(&self, preview: &Preview) -> Vec<(String, String)> {
         let shell = &self.services.shell;
         let mut rows = vec![(t!("col.type").to_string(), type_label(&preview.entry))];
+        rows.extend(self.content_rows(preview));
         if let Some(size) = self.size_row(preview) {
             rows.push((t!("col.size").to_string(), size));
         }
@@ -1904,6 +1921,8 @@ pub(super) fn detail_icon(key: &str) -> Option<crate::assets::Icon> {
         ("col.created", Icon::Calendar),
         ("col.modified", Icon::Clock),
         ("col.location", Icon::Folder),
+        ("preview.format", Icon::Check),
+        ("preview.sound", Icon::Volume),
         ("preview.dimensions", Icon::Dimensions),
         ("preview.duration", Icon::History),
         ("preview.bitrate", Icon::Bolt),

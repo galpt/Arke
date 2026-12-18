@@ -202,6 +202,7 @@ pub(crate) enum MenuCommand {
     Compress,
     /// Move the selection into a new folder.
     MoveToNewFolder,
+    RenameInOrder,
     /// Split view: copy the selection to the other pane's folder (Alt+C).
     CopyToPeer,
     /// Split view: move the selection to the other pane's folder (Alt+M).
@@ -348,7 +349,7 @@ pub(crate) const fn glyph_for(command: MenuCommand) -> Option<Icon> {
         C::Cut | C::DropMove | C::MoveToPeer => Icon::Cut,
         C::Copy | C::CopyAddress | C::DropCopy | C::CopyToPeer | C::CopyText => Icon::Copy,
         C::Paste => Icon::Paste,
-        C::Rename | C::EditAddress => Icon::Rename,
+        C::Rename | C::RenameInOrder | C::EditAddress => Icon::Rename,
         C::Delete | C::DeleteForever | C::ClearHistory | C::DropRecycle | C::DropDelete => {
             Icon::Trash
         }
@@ -420,6 +421,7 @@ fn drop_shadowed_button_keys(entries: &mut [MenuEntry]) {
 pub(crate) const fn command_id(command: MenuCommand) -> Option<&'static str> {
     use MenuCommand as C;
     Some(match command {
+        C::RenameInOrder => "rename_in_order",
         C::ViewDetails => "view_details",
         C::ViewList => "view_list",
         C::ViewPhotos => "view_photos",

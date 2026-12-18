@@ -265,38 +265,38 @@ mod access_tests {
         ),
         (
             "file_archive",
-            "open compress move_new choose_app fav_file_add shelf copy_path reveal props more cut \
-         copy rename delete extract_to extract_here copy_rel link keep free",
-        ),
-        (
-            "file_archive_rm",
-            "open compress move_new choose_app fav_file_remove shelf copy_path reveal props more \
+            "open compress move_new order choose_app fav_file_add shelf copy_path reveal props more \
          cut copy rename delete extract_to extract_here copy_rel link keep free",
         ),
         (
+            "file_archive_rm",
+            "open compress move_new order choose_app fav_file_remove shelf copy_path reveal props \
+         more cut copy rename delete extract_to extract_here copy_rel link keep free",
+        ),
+        (
             "files_archives",
-            "open compress move_new shelf copy_path reveal props more cut copy rename delete \
+            "open compress move_new order shelf copy_path reveal props more cut copy rename delete \
          extract_each extract_here copy_rel keep free",
         ),
         (
             "file_image",
-            "open compress move_new choose_app fav_file_add shelf copy_path reveal props more cut \
-         copy rename delete set_bg copy_rel link keep free",
-        ),
-        (
-            "file_image_rm",
-            "open compress move_new choose_app fav_file_remove shelf copy_path reveal props more \
+            "open compress move_new order choose_app fav_file_add shelf copy_path reveal props more \
          cut copy rename delete set_bg copy_rel link keep free",
         ),
         (
+            "file_image_rm",
+            "open compress move_new order choose_app fav_file_remove shelf copy_path reveal props \
+         more cut copy rename delete set_bg copy_rel link keep free",
+        ),
+        (
             "file_json",
-            "open compress move_new choose_app fav_file_add shelf copy_path reveal props more cut \
-         copy rename delete import copy_rel link keep free",
+            "open compress move_new order choose_app fav_file_add shelf copy_path reveal props more \
+         cut copy rename delete import copy_rel link keep free",
         ),
         (
             "file_lnk",
-            "open compress move_new choose_app fav_file_add shelf copy_path reveal props more cut \
-         copy rename delete file_location copy_rel link keep free",
+            "open compress move_new order choose_app fav_file_add shelf copy_path reveal props more \
+         cut copy rename delete file_location copy_rel link keep free",
         ),
         (
             "background",
@@ -401,6 +401,7 @@ mod access_tests {
          terminal=menu.open_terminal extract_to=menu.extract_to extract_each=menu.extract_each \
          extract_here=menu.extract_here set_bg=menu.set_background \
          import=menu.import_settings compress=menu.compress move_new=menu.move_to_new_folder \
+         order=menu.rename_in_order \
          new_window=menu.open_new_window link=menu.go_to_link_target \
          file_location=menu.open_file_location choose_app=menu.open_with_menu \
          choose_other=menu.choose_another_app \

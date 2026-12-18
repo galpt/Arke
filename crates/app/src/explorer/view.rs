@@ -270,6 +270,7 @@ impl Explorer {
         self.poll_properties_ask(window, cx);
         self.poll_conflict_ask(window, cx);
         self.schedule_notice_dismiss(cx);
+        self.sync_ordering(cx);
         self.sync_preview(cx);
         self.sync_video(window, cx);
         self.sync_levels(window);
@@ -348,6 +349,7 @@ impl Render for Explorer {
                                     .flex_col()
                                     .flex_1()
                                     .min_w_0()
+                                    .children(self.render_ordering_bar(window, cx))
                                     // Grid view has no columns, so no header. Also none while "this
                                     // PC" has no results (off, no text, still building).
                                     .when(
@@ -424,6 +426,7 @@ impl Explorer {
             .on_action(cx.listener(Self::unless_asking(Self::undo_file_op)))
             .on_action(cx.listener(Self::unless_asking(Self::redo_file_op)))
             .on_action(cx.listener(Self::unless_asking(Self::rename_file)))
+            .on_action(cx.listener(Self::unless_asking(Self::rename_in_order)))
             .on_action(cx.listener(Self::unless_asking(Self::rename_next)))
             .on_action(cx.listener(Self::unless_asking(Self::rename_prev)))
             .on_action(cx.listener(Self::unless_asking(Self::new_folder)))

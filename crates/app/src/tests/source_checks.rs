@@ -800,6 +800,12 @@ const DROPS: &[(&str, usize, usize, &str)] = &[
         2,
         "the path bar: \"...\", and a folder in the bar or its menu",
     ),
+    (
+        "explorer/ordering/bar.rs",
+        1,
+        0,
+        "the list while files are put in order: rows and tiles moved among themselves",
+    ),
     ("explorer/view.rs", 0, 1, "the list's background"),
     ("explorer/view/list.rs", 0, 2, "a row and a tile"),
     (
@@ -996,6 +1002,10 @@ const SHARED_STATE: &[(&str, &str)] = &[
     (
         "explorer/preview/video.rs NEXT_RING",
         "id counter; never drawn",
+    ),
+    (
+        "explorer/staged_rename.rs NEXT",
+        "makes the names files step aside under; never drawn",
     ),
     (
         "explorer/toolbar.rs ROW",

@@ -683,6 +683,9 @@ impl Explorer {
                 generation,
                 details,
             } => p.handle_preview_media(generation, details, cx),
+            AppEvent::PreviewFacts { generation, facts } => {
+                p.handle_preview_facts(generation, facts, cx);
+            }
             AppEvent::PreviewImages { generation, images } => {
                 p.handle_preview_images(generation, images, cx);
             }

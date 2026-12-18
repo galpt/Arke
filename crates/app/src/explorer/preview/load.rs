@@ -16,6 +16,7 @@ use arke_core::{Entry, Fs};
 use gpui::{Context, Pixels, point, px};
 use rust_i18n::t;
 
+use super::super::media_facts::MediaFacts;
 use super::super::{AppEvent, spawn_thread};
 use super::office::{SlidesView, WorkbookView, load_office};
 use super::pane::PreviewPane;
@@ -1058,7 +1059,11 @@ impl PreviewPane {
                         let _ = tx.send(AppEvent::PreviewImages { generation, images });
                     }
                 }
-                // A video's or audio file's details after its picture, which shows first.
+                // What its content says it is and a video's or audio file's details after its
+                // picture, which shows first.
+                if let Some(facts) = MediaFacts::read(fs.as_ref(), &file, &target) {
+                    let _ = tx.send(AppEvent::PreviewFacts { generation, facts });
+                }
                 if let Some(details) = media_details_of(shell.as_ref(), &file, &target) {
                     let _ = tx.send(AppEvent::PreviewMedia {
                         generation,
@@ -1346,6 +1351,26 @@ impl PreviewPane {
         }
         self.previewer.media = Some((generation, details));
         cx.notify();
+    }
+
+    pub(in crate::explorer) fn handle_preview_facts(
+        &mut self,
+        generation: u64,
+        facts: MediaFacts,
+        cx: &mut Context<Self>,
+    ) {
+        if generation == self.previewer.generation {
+            self.previewer.facts = Some((generation, facts));
+            cx.notify();
+        }
+    }
+
+    /// What the content of the file previewed says it is, once read.
+    pub(super) fn facts_shown(&self) -> Option<MediaFacts> {
+        self.previewer
+            .facts
+            .filter(|(generation, _)| *generation == self.previewer.generation)
+            .map(|(_, facts)| facts)
     }
 
     /// The details of the video or audio file previewed, once read; the size of a picture that

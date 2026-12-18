@@ -95,9 +95,9 @@ impl DetailsView {
 pub(crate) struct DraggedHeader(Col);
 
 /// The header label following the cursor while it is dragged.
-struct HeaderGhost(SharedString);
+pub(super) struct TextGhost(pub(super) SharedString);
 
-impl Render for HeaderGhost {
+impl Render for TextGhost {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div()
             .ui_font()
@@ -489,7 +489,7 @@ impl Explorer {
             // Reordering: drag any header but Name, and those of a zip, onto another.
             .when(Col::MOVABLE.contains(&col), |d| {
                 d.on_drag(DraggedHeader(col), move |_, _, _, cx| {
-                    cx.new(|_| HeaderGhost(label.clone()))
+                    cx.new(|_| TextGhost(label.clone()))
                 })
             })
             .drag_over::<DraggedHeader>(move |style, dragged, _, _| {

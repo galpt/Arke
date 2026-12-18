@@ -543,6 +543,7 @@ impl Explorer {
             && self.view_mode == ViewMode::Details
             && !self.search.mode
             && !self.columns_active()
+            && !self.ordering_on()
     }
 
     /// Grouped grid layout, or `None` when not grouping. Not grouped but with "Similar results" to

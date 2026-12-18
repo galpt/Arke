@@ -1097,6 +1097,22 @@ menu.move_to_new_folder:
   it: Sposta in nuova cartella
   pl: Przenieś do nowego folderu
   uk: Перемістити до нової папки
+menu.rename_in_order:
+  en: "Rename by order"
+  zh-TW: "依順序重新命名"
+  zh-CN: "按顺序重命名"
+  de: "Der Reihe nach umbenennen"
+  es: "Cambiar nombres por orden"
+  pt-BR: "Renomear seguindo a ordem"
+  ja: "順番に名前を変更"
+  ru: "Переименовать по порядку"
+  fr: "Renommer dans l’ordre"
+  ko: "순서대로 이름 바꾸기"
+  th: "เปลี่ยนชื่อตามลำดับ"
+  vi: "Đổi tên theo thứ tự"
+  it: "Rinomina in ordine"
+  pl: "Przemianuj według kolejności"
+  uk: "Перейменувати за порядком"
 menu.copy_to_other_pane:
   en: Copy to other pane
   zh-TW: 複製到另一個窗格
@@ -2616,6 +2632,22 @@ access.move_new:
   it: V
   pl: P
   uk: Ї
+access.order:
+  en: "B"
+  zh-TW: "B"
+  zh-CN: "B"
+  de: "M"
+  es: "S"
+  pt-BR: "G"
+  ja: "B"
+  ru: "Т"
+  fr: "N"
+  ko: "B"
+  th: "B"
+  vi: "O"
+  it: "N"
+  pl: "R"
+  uk: "Й"
 access.new_window:
   en: "E"
   zh-TW: "E"

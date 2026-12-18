@@ -365,6 +365,12 @@ pub(crate) static COMMANDS: &[Command] = &[
     ),
     command!("rename", EXPLORER, ["f2"], crate::explorer::ops::RenameFile),
     command!(
+        "rename_in_order",
+        EXPLORER,
+        ["ctrl-shift-r"],
+        crate::explorer::ordering::RenameInOrder
+    ),
+    command!(
         files "new_folder",
         EXPLORER,
         ["ctrl-shift-n"],
